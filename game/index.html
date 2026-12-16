@@ -219,4 +219,7 @@ function loop(ms){const dt=paused?0:Math.min(.1,(ms-last)/1000);last=ms;clock+=d
  fx=fx.filter(f=>clock-f.at<(f.c=='#4de1ff'?2.5:.8));
  $('t').style.width=time*100/TM+'%';$('tm').textContent=Math.ceil(time)+'s';paint('a',A);paint('b',B);requestAnimationFrame(loop)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(bgmTimer){clearInterval(bgmTimer);bgmTimer=null}if(on&&!paused)$('pause').click()}else if(!mute&&on&&!paused)bgm()});seed=2026;make();requestAnimationFrame(loop);
+
+document.getElementById('full').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()};
+addEventListener('keydown',e=>{if(e.key==' '||e.key=='p'||e.key=='P'){e.preventDefault();document.getElementById('pause').click()}if(e.key=='h'||e.key=='H')document.getElementById('hint').click();if(e.key=='m'||e.key=='M')document.getElementById('mute').click();if(e.key=='f'||e.key=='F')document.getElementById('full').click()});
 </script></body></html>
