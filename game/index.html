@@ -5,35 +5,53 @@
 <meta name="claude:search" content="A spot the difference game set in two animated coral reefs where fish keep swimming. Find five changes per depth against a timer, with combos, sonar hints, a daily reef and a shareable score.">
 
 <style>
-/* Art direction: deep-sea gold, stylized 2.5D, layered foreground/mid/background, unified UI */
-body::before{content:'';position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 20% 85%,#22d3ee26,transparent 32%),radial-gradient(circle at 88% 12%,#f59e0b24,transparent 30%);animation:drift 10s ease-in-out infinite alternate}
-@keyframes drift{to{transform:translateY(-16px) scale(1.03)}}
-button:focus-visible{outline:3px solid #fde68a;outline-offset:2px}button:active{transform:scale(.96)}
-#card{animation:rise .5s ease}@keyframes rise{from{opacity:0;transform:translate(-50%,18px)}}
-@media(max-width:760px){body{padding:10px}#hud{font-size:13px}button{padding:9px 13px}}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:radial-gradient(1100px 650px at 15% -10%,#155e75,transparent),radial-gradient(900px 600px at 95% 0,#312e81,transparent),linear-gradient(165deg,#04121f,#082f49 55%,#04121f);color:#ecfeff;font:600 15px system-ui,sans-serif;min-height:100vh;overflow-x:hidden;user-select:none;touch-action:manipulation;padding:18px clamp(18px,2.5vw,40px)}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 20% 85%,#22d3ee26,transparent 32%),radial-gradient(circle at 88% 12%,#f59e0b24,transparent 30%)}
+.shell{max-width:1680px;margin:0 auto;min-height:calc(100vh - 36px);display:grid;grid-template-rows:auto auto 1fr auto;gap:14px;align-content:start}
+header{display:flex;align-items:center;gap:28px;padding:6px 4px 2px}
+.brand{display:flex;align-items:baseline;gap:14px;white-space:nowrap}
+h1{font-family:Georgia,serif;letter-spacing:.04em;font-size:clamp(30px,3vw,44px);line-height:1;background:linear-gradient(180deg,#fff7d6,#d4af37);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand small{color:#9fd8e8;letter-spacing:.22em;font-size:11px;text-transform:uppercase}
+#hud{margin-left:auto;display:flex;align-items:center;gap:0;background:#ffffff0d;border:1px solid #ffffff1c;border-radius:16px;padding:10px 6px}
+#hud span{padding:2px 18px;border-right:1px solid #ffffff1c;white-space:nowrap;font-variant-numeric:tabular-nums}
+#hud span:last-child{border-right:0}
+#hud b{display:block;font-size:10px;letter-spacing:.18em;color:#8fc7d8;text-transform:uppercase;margin-bottom:2px}
+#bar{height:6px;background:#ffffff18;border-radius:99px;overflow:hidden}
+#bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#22d3ee,#f59e0b);transition:width .2s linear}
+main{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start;width:min(100%,calc((100vh - 215px)*8/3 + 20px));margin:0 auto}
+figure{position:relative;min-width:0}
+figure figcaption{position:absolute;z-index:2;top:14px;left:14px;background:#04121fb8;border:1px solid #d4af3766;color:#fde68a;border-radius:999px;padding:5px 12px;font-size:11px;letter-spacing:.2em}
+canvas{width:100%;height:auto;aspect-ratio:4/3;border-radius:18px;display:block;cursor:crosshair;border:1px solid #d4af3755;box-shadow:0 24px 60px #000a;filter:saturate(1.1) contrast(1.04)}
+footer{display:flex;align-items:center;justify-content:center;gap:12px;padding:2px 0 4px}
+button{font:inherit;font-weight:700;border:1px solid #ffffff2a;border-radius:999px;padding:10px 20px;background:#ffffff12;color:#ecfeff;cursor:pointer;transition:.15s;min-height:44px}
+button:hover{transform:translateY(-1px);background:#ffffff1f}
+button:focus-visible{outline:3px solid #fde68a;outline-offset:2px}
+button:active{transform:scale(.96)}
+button.go{background:linear-gradient(135deg,#f59e0b,#ec4899);color:#fff;border:0;font-size:17px;padding:13px 24px;margin:6px;box-shadow:0 12px 30px #ec489955}
+#card{position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92%,430px);text-align:center;background:#04121fe8;border:1px solid #f59e0b88;border-radius:24px;padding:26px;box-shadow:0 30px 80px #000c;animation:rise .5s ease}
+@keyframes rise{from{opacity:0;transform:translate(-50%,-46%)}}
+#card h2{font-family:Georgia,serif;color:#fde68a;font-size:30px;margin-bottom:8px}
+textarea{width:100%;height:66px;margin-top:8px;border-radius:14px}
+[hidden]{display:none!important}
+@media(max-width:900px){header{flex-wrap:wrap;gap:12px}#hud{margin-left:0;flex-wrap:wrap}main{grid-template-columns:1fr;width:min(100%,calc((100vh - 260px)*4/3))}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-
-*{box-sizing:border-box;margin:0}body{background:radial-gradient(1100px 650px at 15% -10%,#155e75,transparent),radial-gradient(900px 600px at 95% 0,#312e81,transparent),linear-gradient(165deg,#04121f,#082f49 55%,#04121f);color:#ecfeff;font:600 15px system-ui,sans-serif;text-align:center;padding:18px;min-height:100vh;user-select:none;touch-action:manipulation}
-header,#hud,#bar{max-width:1100px;margin:auto}header{display:flex;justify-content:space-between;align-items:center}
-h1{font-family:Georgia,serif;letter-spacing:.04em;font-size:clamp(30px,5vw,52px);background:linear-gradient(180deg,#fff7d6,#d4af37);-webkit-background-clip:text;color:transparent;text-shadow:none}
-button{font:inherit;font-weight:700;border:1px solid #ffffff2a;border-radius:999px;padding:10px 18px;background:#ffffff12;color:#ecfeff;cursor:pointer;transition:.15s}button:hover{transform:translateY(-1px)}
-button.go{background:linear-gradient(135deg,#f59e0b,#ec4899);color:#fff;border:0;font-size:18px;padding:13px 24px;margin:6px;box-shadow:0 12px 30px #ec489955}
-#hud{display:flex;justify-content:space-between;margin:12px auto;gap:8px}#hud span{background:#ffffff10;border:1px solid #ffffff1f;border-radius:999px;padding:7px 14px}
-#bar{height:8px;background:#ffffff18;border-radius:99px;margin:0 auto 14px;overflow:hidden}#bar i{display:block;height:100%;background:linear-gradient(90deg,#22d3ee,#f59e0b)}
-main{display:grid;gap:22px;padding:6px;justify-content:center;position:relative;grid-template-columns:min(100%,calc((100vh - 170px)*.66));transition:transform .2s}
-canvas{width:100%;border-radius:18px;outline:1px solid #d4af3755;outline-offset:-6px;display:block;cursor:crosshair;border:1px solid #ffffff2a;box-shadow:0 30px 70px #000a;filter:saturate(1.1) contrast(1.04)}
-@media(min-width:760px){main{grid-template-columns:1fr 1fr;max-width:min(1240px,max(720px,calc((100vh - 150px)*2.66)));margin:auto}}
-#card{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);width:min(92%,400px);background:#04121fe8;border:1px solid #f59e0b88;border-radius:28px;padding:24px;box-shadow:0 30px 80px #000c}
-#card h2{font-family:Georgia,serif;color:#fde68a;font-size:30px;margin-bottom:8px}textarea{width:100%;height:66px;margin-top:8px;border-radius:14px}[hidden]{display:none!important}
 </style></head><body>
-<header><h1>Mirror Reef</h1><div><button id="hint">Sonar 3</button> <button id="pause">Pause</button> <button id="mute" aria-label="Toggle sound">🔊</button></div></header>
-<div id="hud"><span id="lv">Depth 1</span><span id="dots">○○○○○</span><span id="sc">0</span></div>
+<div class="shell">
+<header><div class="brand"><h1>Mirror Reef</h1><small>Spot the difference</small></div>
+<div id="hud"><span><b>Level</b><i id="lv">Depth 1</i></span><span><b>Remaining</b><i id="dots">6 left</i></span><span><b>Score</b><i id="sc">0</i></span><span><b>Time</b><i id="tm">60s</i></span></div></header>
 <div id="bar"><i id="t"></i></div>
-<main><canvas id="a" width="800" height="600" aria-label="Original reef"></canvas><canvas id="b" width="800" height="600" aria-label="Mirror reef"></canvas>
+<main>
+<figure><figcaption>ORIGINAL</figcaption><canvas id="a" width="800" height="600" aria-label="Original reef"></canvas></figure>
+<figure><figcaption>MIRROR</figcaption><canvas id="b" width="800" height="600" aria-label="Mirror reef"></canvas></figure>
 <div id="card"><h2 id="h">Two reefs. Five lies.</h2><p id="p">Spot what’s different in the reef and in orbit. Nothing holds still.</p>
 <button id="mode">Normal: 6 differences</button><br>
 <button class="go" id="daily">Play today’s reef</button><button class="go" id="rand">Random reef</button>
-<button id="share" hidden>Copy my result</button><textarea id="out" readonly hidden></textarea></div></main>
+<button id="share" hidden>Copy my result</button><textarea id="out" readonly hidden></textarea></div>
+</main>
+<footer><button id="hint">Sonar 3</button><button id="pause">Pause</button><button id="reset">Reset</button><button id="mute" aria-label="Toggle sound">🔊 Sound</button></footer>
+</div>
 <script>
 const $=i=>document.getElementById(i),C=['#ff6f91','#ffd23f','#7ee081','#a58bff','#ff8c42','#4de1ff'];
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -171,11 +189,11 @@ $('a').onpointerdown=$('b').onpointerdown=tap;
 $('mode').onclick=()=>{beep(740,.07);mode=(mode+1)%3;const[n,k]=MODES[mode];$('mode').textContent=n+': '+k+' differences'};
 $('daily').onclick=()=>{chord([392,523,659]);start(true)};$('rand').onclick=()=>{chord([440,554,659]);start(false)};
 $('hint').onclick=()=>{const i=D.find(i=>!found.has(i));if(!on||!hints||i===undefined)return;hints--;const[x,y]=pos(A[i]);fx.push({x,y,at:clock,c:'#4de1ff'});beep(660,.3);hud()};
-$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'Resume':'Pause'};$('mute').onclick=()=>{mute=!mute;$('mute').textContent=mute?'🔇':'🔊'};
+$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'Resume':'Pause'};$('mute').onclick=()=>{mute=!mute;$('mute').textContent=mute?'🔇 Muted':'🔊 Sound'};$('reset').onclick=()=>{start(daily===undefined?true:daily)};
 $('share').onclick=async()=>{try{await navigator.clipboard.writeText($('out').value);$('share').textContent='Copied'}catch(e){$('out').hidden=false;$('out').select();$('share').textContent='Press and hold to copy'}};
 function loop(ms){const dt=paused?0:Math.min(.1,(ms-last)/1000);last=ms;clock+=dt;
  if(on){time-=dt;if(time<=0){time=0;end()}}
  fx=fx.filter(f=>clock-f.at<(f.c=='#4de1ff'?2.5:.8));
- $('t').style.width=time*100/TM+'%';paint('a',A);paint('b',B);requestAnimationFrame(loop)}
-addEventListener('pointermove',e=>{if(matchMedia('(pointer:fine)').matches)document.querySelector('main').style.transform=`perspective(1200px) rotateY(${(e.clientX/innerWidth-.5)*2}deg) rotateX(${(.5-e.clientY/innerHeight)*2}deg)`});document.addEventListener('visibilitychange',()=>{if(document.hidden&&bgmTimer){clearInterval(bgmTimer);bgmTimer=null}});seed=2026;make();requestAnimationFrame(loop);
+ $('t').style.width=time*100/TM+'%';$('tm').textContent=Math.ceil(time)+'s';paint('a',A);paint('b',B);requestAnimationFrame(loop)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&bgmTimer){clearInterval(bgmTimer);bgmTimer=null}});seed=2026;make();requestAnimationFrame(loop);
 </script></body></html>
