@@ -26,11 +26,11 @@ canvas{width:100%;border-radius:26px;display:block;cursor:crosshair;border:1px s
 #card{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);width:min(92%,400px);background:#04121fe8;border:1px solid #f59e0b88;border-radius:28px;padding:24px;box-shadow:0 30px 80px #000c}
 #card h2{font-family:Georgia,serif;color:#fde68a;font-size:30px;margin-bottom:8px}textarea{width:100%;height:66px;margin-top:8px;border-radius:14px}[hidden]{display:none!important}
 </style></head><body>
-<header><h1>Mirror Reef</h1><div><button id="hint">Sonar 3</button> <button id="mute" aria-label="Toggle sound">🔊</button></div></header>
+<header><h1>Mirror Reef</h1><div><button id="hint">Sonar 3</button> <button id="pause">⏸ Pause</button> <button id="vol">🔊 Vol</button> <button id="mute" aria-label="Toggle sound">🔊</button></div></header>
 <div id="hud"><span id="lv">Depth 1</span><span id="dots">○○○○○</span><span id="sc">0</span></div>
 <div id="bar"><i id="t"></i></div>
 <main><canvas id="a" width="800" height="600" aria-label="Original reef"></canvas><canvas id="b" width="800" height="600" aria-label="Mirror reef"></canvas>
-<div id="card"><h2 id="h">Two reefs. Five lies.</h2><p id="p">Spot what’s different in the reef and in orbit. Nothing holds still.</p>
+<div id="card"><h2 id="h">Mirror Reef — Living World</h2><p id="p">Spot what’s different in the reef and in orbit. Nothing holds still.</p>
 <button id="mode">Normal: 6 differences</button><br>
 <button class="go" id="daily">Play today’s reef</button><button class="go" id="rand">Random reef</button>
 <button id="share" hidden>Copy my result</button><textarea id="out" readonly hidden></textarea></div></main>
@@ -151,8 +151,8 @@ path(g,'M0 300V268Q35 238 62 276Q88 252 120 300ZM400 300V258Q365 240 338 282Q312
  g.lineWidth=4;g.strokeStyle='#ffd23f';found.forEach(i=>{const[x,y]=pos(A[i]);g.beginPath();g.arc(x,y,32,0,7);g.stroke()});
  fx.forEach(f=>{const q=clock-f.at;g.strokeStyle=f.c;g.lineWidth=4;g.beginPath();g.arc(f.x,f.y,8+(q*45)%45,0,7);g.stroke();if(f.c=='#fff'){g.fillStyle='#fde68a';g.font='bold 20px Georgia';g.fillText(combo>1?'COMBO x'+Math.min(combo,5):'+100',f.x-34,f.y-42-q*28);for(let i=0;i<18;i++)el(g,f.x+Math.cos(i*.63)*q*85,f.y+Math.sin(i*.63)*q*85,3.5,3.5,C[i%6])}});
 }
-let bgmTimer;function bgm(){if(mute||bgmTimer)return;const notes=sp?[220,261,329,392]:[196,246,293,392];let i=0;bgmTimer=setInterval(()=>{if(!mute&&on)beep(notes[i++%4],.9)},900)}function chord(fs){fs.forEach((f,i)=>setTimeout(()=>beep(f,.35),i*90))}function beep(f,d=.12){if(mute)return;try{ac=ac||new AudioContext;const o=ac.createOscillator(),v=ac.createGain();o.frequency.value=f;v.gain.setValueAtTime(.12,ac.currentTime);v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(v).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
-function hud(){$('lv').textContent=(sp?'Orbit ':'Reef ')+depth;$('dots').textContent=(N-found.size)+' left to find';$('sc').textContent=score+(combo>1?' ×'+Math.min(combo,5):'');$('hint').textContent='Sonar '+hints}
+let bgmTimer;function bgm(){if(mute||bgmTimer)return;const notes=sp?[220,261,329,392]:[196,246,293,392];let i=0;bgmTimer=setInterval(()=>{if(!mute&&on)beep(notes[i++%4],.9)},900)}function chord(fs){fs.forEach((f,i)=>setTimeout(()=>beep(f,.35),i*90))}function beep(f,d=.12){if(mute)return;try{ac=ac||new AudioContext;const o=ac.createOscillator(),v=ac.createGain();o.frequency.value=f;v.gain.setValueAtTime(typeof vol!=='undefined'?vol:.12,ac.currentTime);v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(v).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function hud(){$('lv').textContent=(sp?'太空轨道 · ':'')+CHAPTERS[(depth-1)%5]+' '+depth;$('dots').textContent=(N-found.size)+' left to find';$('sc').textContent=score+(combo>1?' ×'+Math.min(combo,5):'');$('hint').textContent='Sonar '+hints}
 function start(d){daily=d;const day=new Date().toISOString().slice(0,10);seed=d?+day.replace(/-/g,''):Math.random()*1e9|0;[,N,TM]=MODES[mode];try{best=+localStorage['reefBest'+N]||0}catch(e){}taps=hits=mx=0;depth=1;score=0;time=TM;combo=0;hints=3;log='';fx=[];on=true;make();hud();$('card').hidden=true;bgm()}
 function end(){on=false;const nb=score>best;if(nb){best=score;try{localStorage['reefBest'+N]=best}catch(e){}}
  D.forEach(i=>found.add(i));
@@ -177,5 +177,10 @@ function loop(ms){const dt=Math.min(.1,(ms-last)/1000);last=ms;clock+=dt;
  if(on){time-=dt;if(time<=0){time=0;end()}}
  fx=fx.filter(f=>clock-f.at<(f.c=='#4de1ff'?2.5:.8));
  $('t').style.width=time*100/TM+'%';paint('a',A);paint('b',B);requestAnimationFrame(loop)}
-addEventListener('pointermove',e=>{if(matchMedia('(pointer:fine)').matches)document.querySelector('main').style.transform=`perspective(1200px) rotateY(${(e.clientX/innerWidth-.5)*2}deg) rotateX(${(.5-e.clientY/innerHeight)*2}deg)`});document.addEventListener('visibilitychange',()=>{if(document.hidden&&bgmTimer){clearInterval(bgmTimer);bgmTimer=null}});seed=2026;make();requestAnimationFrame(loop);
+addEventListener('pointermove',e=>{if(matchMedia('(pointer:fine)').matches)document.querySelector('main').style.transform=`perspective(1200px) rotateY(${(e.clientX/innerWidth-.5)*2}deg) rotateX(${(.5-e.clientY/innerHeight)*2}deg)`});document.addEventListener('visibilitychange',()=>{if(document.hidden&&bgmTimer){clearInterval(bgmTimer);bgmTimer=null}});
+const CHAPTERS=['阳光珊瑚湾','幽蓝深海','失落海底遗迹','深渊禁区','神秘海洋世界'];
+let paused=false,vol=.12;
+document.getElementById('pause').onclick=()=>{paused=!paused;on=!paused&&time>0;document.getElementById('pause').textContent=paused?'▶ Resume':'⏸ Pause'};
+document.getElementById('vol').onclick=()=>{vol=vol>=.18?.04:vol+.07;document.getElementById('vol').textContent='🔊 '+Math.round(vol*500)+'%'};
+seed=2026;make();requestAnimationFrame(loop);
 </script></body></html>
