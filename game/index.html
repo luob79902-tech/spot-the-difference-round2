@@ -69,7 +69,7 @@ function reef(g,o,c,d,w,e){
   const body=path(g,'M26 1C20 -13 4 -18 -9 -12Q-17 -7 -20 0Q-17 7 -9 12C4 18 20 14 26 1Z',ball(g,2,0,24,c));
   g.save();g.clip(body);el(g,4,13,24,8,'#ffffff55');
   if(o.v)[-8,3].forEach(k=>path(g,`M${k} -20Q${k+9} 0 ${k} 20`,0,d,5));else[[-10,-4],[-2,5],[1,-9],[-11,6]].forEach(q=>el(g,...q,3,3,d));
-  g.restore();path(g,'M26 1C20 -13 4 -18 -9 -12Q-17 -7 -20 0Q-17 7 -9 12C4 18 20 14 26 1Z',0,e);
+  for(let i=0;i<28;i++){const sx=-16+(i%7)*6,sy=-9+((i/7)|0)*6;g.beginPath();g.arc(sx,sy,3.4,.2,2.9);g.strokeStyle='#ffffff55';g.lineWidth=1;g.stroke()}g.restore();path(g,'M26 1C20 -13 4 -18 -9 -12Q-17 -7 -20 0Q-17 7 -9 12C4 18 20 14 26 1Z',0,e);
   path(g,'M8 -10Q3 0 8 10',0,e+'88',1.2);path(g,`M-1 3Q-9 ${13+w} 6 8Z`,sh(c,.4),e,1);
   eye(g,15,-4,5.5);path(g,'M25 4Q21 7 18 5',0,e,1.3)}
  if(o.t=='jelly'){
@@ -77,7 +77,7 @@ function reef(g,o,c,d,w,e){
   for(let i=0;i<k;i++){const q=-15+i*30/(k-1);path(g,`M${q} 2C${q-7+w} 14 ${q+8-w} 22 ${q+w} 35`,0,c+'cc',3)}
   path(g,`M-5 2Q${-10-w} 14 -2 24M5 2Q${10+w} 14 2 24`,0,sh(c,.5),4);
   path(g,'M-23 1C-24 -34 24 -34 23 1Q17 8 11 1Q6 8 0 1Q-6 8 -11 1Q-17 8 -23 1Z',ball(g,0,-10,26,c),e);
-  el(g,-9,-18,7,4,'#ffffff88');eye(g,-7,-7,4);eye(g,8,-7,4);el(g,-13,-1,3,2,'#ff5c8a77');el(g,14,-1,3,2,'#ff5c8a77');path(g,'M-3 -1Q0 3 3 -1',0,e)}
+  el(g,0,-14,11,8,sh(c,.45)+'88');el(g,-6,-16,5,4,d+'aa');el(g,7,-15,4,3,d+'88');el(g,-9,-18,7,4,'#ffffff88');[[-26,-22,5],[27,-28,4],[22,18,3]].forEach(q=>{g.beginPath();g.arc(q[0],q[1],q[2],0,7);g.strokeStyle='#dff9ffaa';g.stroke();el(g,q[0]-q[2]*.35,q[1]-q[2]*.35,1.2,1.2,'#fff')});eye(g,-7,-7,4);eye(g,8,-7,4);el(g,-13,-1,3,2,'#ff5c8a77');el(g,14,-1,3,2,'#ff5c8a77');path(g,'M-3 -1Q0 3 3 -1',0,e)}
  if(o.t=='star'){
   const k=o.v?5:6;let p='';for(let i=0;i<=k;i++){const a=i*6.283/k-1.57,m=a-3.1416/k,P=(a,r)=>`${Math.cos(a)*r} ${Math.sin(a)*r}`;p+=i?`Q${P(m,7)} ${P(a-.14,24)}Q${P(a,29)} ${P(a+.14,24)}`:`M${P(a+.14,24)}`}
   path(g,p,ball(g,0,0,26,c),e);for(let i=0;i<k;i++){const a=i*6.283/k-1.57;[13,19].forEach(r=>el(g,Math.cos(a)*r,Math.sin(a)*r,1.8,1.8,sh(d,.35)))}
@@ -86,12 +86,12 @@ function reef(g,o,c,d,w,e){
   const p='M0 26C-2 10 2 -8 0 -28M0 12C-14 10 -21 0 -20 -18M0 3C14 2 19 -8 18 -23M-17 -2L-28 -9M17 -6L27 -10M1 -14L-9 -23';
   path(g,p,0,e,11);path(g,p,0,c,8);path(g,p,0,sh(c,.45),2);
   if(o.v)[[0,-29],[-20,-19],[18,-24],[-28,-9],[27,-10],[-9,-23]].forEach(q=>el(g,...q,5,5,ball(g,...q,6,d)));
-  el(g,0,27,17,5,'#8a6a55')}
+  [[0,-28],[-20,-18],[18,-23],[-28,-9],[27,-10]].forEach(q=>{for(let i=0;i<7;i++){const a=i/7*6.28;path(g,`M${q[0]} ${q[1]}Q${q[0]+Math.cos(a)*7} ${q[1]+Math.sin(a)*7-3} ${q[0]+Math.cos(a)*10} ${q[1]+Math.sin(a)*10-5}`,0,sh(d,.4),1.6)}});el(g,0,27,17,5,'#8a6a55');for(let i=0;i<16;i++)el(g,-14+i*2,26+(i%3),1,1,'#5d4636')}
  if(o.t=='shell'){
-  path(g,'M-7 17L-12 24H12L7 17Z',sh(c,-.2),e);
+  path(g,'M-7 17L-12 24H12L7 17Z',sh(c,-.2),e);path(g,'M-10 21H10',0,'#ffd23f',2);el(g,0,21,2.5,2.5,ball(g,0,21,3,'#f4b942'));
   path(g,'M-7 18L-27 -2Q-27 -13 -19 -13Q-17 -23 -8 -19Q0 -28 8 -19Q17 -23 19 -13Q27 -13 27 -2L7 18Z',ball(g,0,0,30,c),e);
   [[-21,-7],[-12,-15],[0,-19],[12,-15],[21,-7]].forEach(q=>path(g,`M0 16Q${q[0]*.6} ${q[1]*.3} ${q}`,0,sh(c,-.35),2));
-  if(o.v){glow(g,0,11,17,'#ffffff');el(g,0,11,8,8,ball(g,0,11,8,'#e8ecff'))}}
+  if(o.v){glow(g,0,11,17,'#ffffff');el(g,0,11,8,8,ball(g,0,11,8,'#e8ecff'));el(g,-3,8,2.4,1.6,'#fff');el(g,3,14,2,1.2,'#ffd6f2aa')}}
  if(o.t=='weed'){
   const k=o.v?2:3;for(let i=0;i<k;i++){const q=(i-1)*13,h=-28+i*5,m=w*2.5*(i%2?-1:1);
    const p=`M${q-5} 26C${q-18+m} 8 ${q+10+m} -8 ${q+m} ${h}C${q+20+m} ${h+20} ${q-6+m} 8 ${q+5} 26Z`;
