@@ -5,6 +5,14 @@
 <meta name="claude:search" content="A spot the difference game set in two animated coral reefs where fish keep swimming. Find five changes per depth against a timer, with combos, sonar hints, a daily reef and a shareable score.">
 
 <style>
+/* Art direction: deep-sea gold, stylized 2.5D, layered foreground/mid/background, unified UI */
+body::before{content:'';position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 20% 85%,#22d3ee26,transparent 32%),radial-gradient(circle at 88% 12%,#f59e0b24,transparent 30%);animation:drift 10s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translateY(-16px) scale(1.03)}}
+button:focus-visible{outline:3px solid #fde68a;outline-offset:2px}button:active{transform:scale(.96)}
+#card{animation:rise .5s ease}@keyframes rise{from{opacity:0;transform:translate(-50%,18px)}}
+@media(max-width:760px){body{padding:10px}#hud{font-size:13px}button{padding:9px 13px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
 *{box-sizing:border-box;margin:0}body{background:radial-gradient(1100px 650px at 15% -10%,#155e75,transparent),radial-gradient(900px 600px at 95% 0,#312e81,transparent),linear-gradient(165deg,#04121f,#082f49 55%,#04121f);color:#ecfeff;font:600 15px system-ui,sans-serif;text-align:center;padding:18px;min-height:100vh;user-select:none;touch-action:manipulation}
 header,#hud,#bar{max-width:1100px;margin:auto}header{display:flex;justify-content:space-between;align-items:center}
 h1{font-family:Georgia,serif;font-size:clamp(30px,5vw,52px);color:#fef3c7;text-shadow:0 4px 30px #f59e0b66}
@@ -59,7 +67,7 @@ function path(g,d,fill,edge,w=1.6){const p=new Path2D(d);if(fill){g.fillStyle=fi
 function eye(g,x,y,r){el(g,x,y,r,r*1.1,'#fff');el(g,x+r*.2,y,r*.65,r*.72,'#142036');el(g,x+r*.45,y-r*.35,r*.25,r*.25,'#fff')}
 function draw(g,o){
  if(o.gone)return;const[x,y]=pos(o),c=C[o.c],d=C[o.c2==o.c?(o.c2+1)%6:o.c2],w=still?0:Math.sin(clock*4+o.p)*3;
- g.save();g.translate(x,y);g.scale(o.s*o.d,o.s);(sp?orbit:reef)(g,o,c,d,w,sh(c,-.6));g.restore();
+ g.save();g.translate(x,y);g.scale(o.s*o.d*1.38,o.s*1.38);g.shadowColor='#00000066';g.shadowBlur=10;g.shadowOffsetY=5;(sp?orbit:reef)(g,o,c,d,w,sh(c,-.6));g.restore();
 }
 function reef(g,o,c,d,w,e){
  if(o.t=='fish'){
@@ -136,9 +144,12 @@ function paint(id,list){
  g.fillStyle='#ffffff12';for(let i=0;i<4;i++){g.beginPath();g.moveTo(40+i*100,0);g.lineTo(80+i*100,0);g.lineTo(20+i*100,300);g.lineTo(-50+i*100,300);g.fill()}
  path(g,'M0 300V215Q30 170 55 225Q80 195 110 250L150 300ZM400 300V200Q370 180 350 235Q320 215 290 265L260 300Z','#08305366');el(g,200,318,270,45,ball(g,200,295,270,'#e9c98f'));for(let i=0;i<14;i++)path(g,`M${i*31} ${288+i%3*5}q9 -4 18 0`,0,'#b98f5a66',1.5);
  for(let i=0;i<9;i++)el(g,(i*137)%400,300-(clock*(18+i)+i*70)%310,2+i%3,2+i%3,'#ffffff55');}
- if(BG.complete&&BG.naturalWidth){g.globalAlpha=sp?.35:.88;g.drawImage(BG,0,0,400,300);g.globalAlpha=1;const vg=g.createRadialGradient(200,140,80,200,150,300);vg.addColorStop(0,'#0000');vg.addColorStop(1,'#04121f88');g.fillStyle=vg;g.fillRect(0,0,400,300)}list.forEach(o=>draw(g,o));
+ if(BG.complete&&BG.naturalWidth){g.globalAlpha=sp?.28:.52;g.drawImage(BG,0,0,400,300);g.globalAlpha=1;const vg=g.createRadialGradient(200,140,80,200,150,300);vg.addColorStop(0,'#0000');vg.addColorStop(1,'#04121f88');g.fillStyle=vg;g.fillRect(0,0,400,300)}for(let i=0;i<26;i++){const bx=(i*67+clock*12*(1+i%3))%430-15,by=300-((clock*(10+i%5)+i*47)%320);g.beginPath();g.arc(bx,by,1.5+i%4,0,7);g.strokeStyle='#dff9ff55';g.stroke();el(g,bx-1,by-1,1,1,'#fff')}
+g.strokeStyle='#ffffff18';for(let i=0;i<7;i++){g.beginPath();for(let x=0;x<=400;x+=20)g.lineTo(x,24+i*38+Math.sin(x*.05+clock*1.4+i)*5);g.stroke()}
+list.forEach(o=>draw(g,o));
+path(g,'M0 300V268Q35 238 62 276Q88 252 120 300ZM400 300V258Q365 240 338 282Q312 258 282 300Z','#02101d99');
  g.lineWidth=4;g.strokeStyle='#ffd23f';found.forEach(i=>{const[x,y]=pos(A[i]);g.beginPath();g.arc(x,y,32,0,7);g.stroke()});
- fx.forEach(f=>{const q=clock-f.at;g.strokeStyle=f.c;g.lineWidth=4;g.beginPath();g.arc(f.x,f.y,8+(q*45)%45,0,7);g.stroke();if(f.c=='#fff')for(let i=0;i<10;i++)el(g,f.x+Math.cos(i*.63)*q*85,f.y+Math.sin(i*.63)*q*85,3.5,3.5,C[i%6])});
+ fx.forEach(f=>{const q=clock-f.at;g.strokeStyle=f.c;g.lineWidth=4;g.beginPath();g.arc(f.x,f.y,8+(q*45)%45,0,7);g.stroke();if(f.c=='#fff'){g.fillStyle='#fde68a';g.font='bold 20px Georgia';g.fillText(combo>1?'COMBO x'+Math.min(combo,5):'+100',f.x-34,f.y-42-q*28);for(let i=0;i<18;i++)el(g,f.x+Math.cos(i*.63)*q*85,f.y+Math.sin(i*.63)*q*85,3.5,3.5,C[i%6])}});
 }
 let bgmTimer;function bgm(){if(mute||bgmTimer)return;const notes=sp?[220,261,329,392]:[196,246,293,392];let i=0;bgmTimer=setInterval(()=>{if(!mute&&on)beep(notes[i++%4],.9)},900)}function chord(fs){fs.forEach((f,i)=>setTimeout(()=>beep(f,.35),i*90))}function beep(f,d=.12){if(mute)return;try{ac=ac||new AudioContext;const o=ac.createOscillator(),v=ac.createGain();o.frequency.value=f;v.gain.setValueAtTime(.12,ac.currentTime);v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(v).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
 function hud(){$('lv').textContent=(sp?'Orbit ':'Reef ')+depth;$('dots').textContent=(N-found.size)+' left to find';$('sc').textContent=score+(combo>1?' ×'+Math.min(combo,5):'');$('hint').textContent='Sonar '+hints}
@@ -157,8 +168,8 @@ function tap(e){if(!on)return;const r=e.target.getBoundingClientRect(),x=(e.clie
   if(found.size==N){score+=500;time=Math.min(TM,time+15);log+='🐠';depth++;beep(988,.4);on=false;setTimeout(()=>{make();fx=[];on=true;hud()},900)}}
  hud()}
 $('a').onpointerdown=$('b').onpointerdown=tap;
-$('mode').onclick=()=>{mode=(mode+1)%3;const[n,k]=MODES[mode];$('mode').textContent=n+': '+k+' differences'};
-$('daily').onclick=()=>start(true);$('rand').onclick=()=>start(false);
+$('mode').onclick=()=>{beep(740,.07);mode=(mode+1)%3;const[n,k]=MODES[mode];$('mode').textContent=n+': '+k+' differences'};
+$('daily').onclick=()=>{chord([392,523,659]);start(true)};$('rand').onclick=()=>{chord([440,554,659]);start(false)};
 $('hint').onclick=()=>{const i=D.find(i=>!found.has(i));if(!on||!hints||i===undefined)return;hints--;const[x,y]=pos(A[i]);fx.push({x,y,at:clock,c:'#4de1ff'});beep(660,.3);hud()};
 $('mute').onclick=()=>{mute=!mute;$('mute').textContent=mute?'🔇':'🔊'};
 $('share').onclick=async()=>{try{await navigator.clipboard.writeText($('out').value);$('share').textContent='Copied'}catch(e){$('out').hidden=false;$('out').select();$('share').textContent='Press and hold to copy'}};
