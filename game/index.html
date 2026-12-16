@@ -15,11 +15,23 @@ canvas{width:100%;border-radius:26px;display:block;cursor:crosshair;border:1px s
 @media(min-width:760px){main{grid-template-columns:1fr 1fr;max-width:min(1240px,max(720px,calc((100vh - 150px)*2.66)));margin:auto}}
 #card{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);width:min(92%,400px);background:#04121fe8;backdrop-filter:blur(14px);border:1px solid #f59e0b88;border-radius:28px;padding:24px;box-shadow:0 30px 80px #000c}
 #card h2{color:#fde68a;font-size:30px;margin-bottom:8px}#card p{opacity:.82;line-height:1.55}textarea{width:100%;height:66px;margin-top:8px;border-radius:14px}[hidden]{display:none!important}
-body::before{content:'';position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 20% 80%,#22d3ee22,transparent 30%),radial-gradient(circle at 85% 15%,#f59e0b22,transparent 28%);animation:drift 9s ease-in-out infinite alternate}@keyframes drift{to{transform:translateY(-18px) scale(1.04)}}canvas{filter:saturate(1.12) contrast(1.05)}#hud span{background:#ffffff10;border:1px solid #ffffff1f;border-radius:999px;padding:7px 14px;backdrop-filter:blur(8px)}</style></head><body>
-<header><h1>Mirror Reef — Round 2</h1><div><button id="hint">Sonar 3</button> <button id="mute" aria-label="Toggle sound">🔊</button></div></header>
+body::before{content:'';position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 20% 80%,#22d3ee22,transparent 30%),radial-gradient(circle at 85% 15%,#f59e0b22,transparent 28%);animation:drift 9s ease-in-out infinite alternate}@keyframes drift{to{transform:translateY(-18px) scale(1.04)}}canvas{filter:saturate(1.12) contrast(1.05)}#hud span{background:#ffffff10;border:1px solid #ffffff1f;border-radius:999px;padding:7px 14px;backdrop-filter:blur(8px)}
+:root{--deep:#04121f;--sea:#0b3b5c;--cyan:#22d3ee;--gold:#f4b942;--coral:#ff6f91;--ink2:#ecfeff}
+body{font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif}
+h1{font-family:Georgia,serif} .tag{letter-spacing:.32em;text-transform:uppercase;font-size:11px;opacity:.65;margin-top:4px}
+main{perspective:1200px}canvas{transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}main:hover canvas{box-shadow:0 36px 90px #000c,0 0 0 1px #22d3ee33}
+#card{animation:rise .6s cubic-bezier(.2,.9,.2,1)}@keyframes rise{from{opacity:0;transform:translate(-50%,24px)}}
+button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}button:active{transform:scale(.96)}
+#combo{position:fixed;left:50%;top:18%;transform:translateX(-50%);font:900 clamp(28px,6vw,54px) Georgia,serif;color:#fde68a;text-shadow:0 6px 30px #f59e0baa;pointer-events:none;opacity:0;z-index:9}
+#combo.pop{animation:pop .8s ease-out}@keyframes pop{0%{opacity:0;transform:translateX(-50%) scale(.6)}25%{opacity:1;transform:translateX(-50%) scale(1.15)}100%{opacity:0;transform:translateX(-50%) translateY(-34px) scale(1)}}
+.shake{animation:shake .32s}@keyframes shake{25%{transform:translateX(-5px)}55%{transform:translateX(5px)}80%{transform:translateX(-2px)}}
+@media(max-width:760px){body{padding:10px}header{gap:8px}#hud{font-size:14px}button{padding:9px 13px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<header><div><h1>Mirror Reef</h1><div class="tag">Living spot the difference</div></div><div><button id="hint">Sonar 3</button> <button id="mute" aria-label="Toggle sound">🔊</button></div></header>
 <div id="hud"><span id="lv">Depth 1</span><span id="dots">○○○○○</span><span id="sc">0</span></div>
 <div id="bar"><i id="t"></i></div>
-<main><canvas id="a" width="800" height="600" aria-label="Original reef"></canvas><canvas id="b" width="800" height="600" aria-label="Mirror reef"></canvas>
+<div id="combo"></div><main id="stage"><canvas id="a" width="800" height="600" aria-label="Original reef"></canvas><canvas id="b" width="800" height="600" aria-label="Mirror reef"></canvas>
 <div id="card"><h2 id="h">Two reefs. Five lies.</h2><p id="p">Spot what’s different in the reef and in orbit. Nothing holds still.</p>
 <button id="mode">Normal: 6 differences</button><br>
 <button class="go" id="daily">Play today’s reef</button><button class="go" id="rand">Random reef</button>
@@ -133,14 +145,29 @@ function paint(id,list){
  g.fillStyle='#ffffff12';for(let i=0;i<4;i++){g.beginPath();g.moveTo(40+i*100,0);g.lineTo(80+i*100,0);g.lineTo(20+i*100,300);g.lineTo(-50+i*100,300);g.fill()}
  path(g,'M0 300V215Q30 170 55 225Q80 195 110 250L150 300ZM400 300V200Q370 180 350 235Q320 215 290 265L260 300Z','#08305366');el(g,200,318,270,45,ball(g,200,295,270,'#e9c98f'));for(let i=0;i<14;i++)path(g,`M${i*31} ${288+i%3*5}q9 -4 18 0`,0,'#b98f5a66',1.5);
  for(let i=0;i<9;i++)el(g,(i*137)%400,300-(clock*(18+i)+i*70)%310,2+i%3,2+i%3,'#ffffff55');}
+ 
+ // far/mid layers: silhouettes, caustics, motes (2.5D parallax, identical both panels)
+ g.save();g.globalAlpha=.5;path(g,'M0 300V238Q55 205 105 248Q160 218 215 262Q285 225 340 258Q375 238 400 252V300Z',sp?'#1b1e4a':'#063a5e');g.restore();
+ if(!sp){g.strokeStyle='#ffffff14';for(let i=0;i<7;i++){g.beginPath();for(let x=0;x<=400;x+=20)g.lineTo(x,36+i*34+Math.sin(x*.035+clock*1.4+i)*5);g.stroke()}}
+ for(let i=0;i<26;i++){const px=(i*97+Math.sin(clock*.7+i)*8)%400,py=(i*61-clock*(6+i%5))%300;el(g,px,py<0?py+300:py,1.4,1.4,'#ffffff33')}
  list.forEach(o=>draw(g,o));
- g.lineWidth=4;g.strokeStyle='#ffd23f';found.forEach(i=>{const[x,y]=pos(A[i]);g.beginPath();g.arc(x,y,32,0,7);g.stroke()});
- fx.forEach(f=>{const q=clock-f.at;g.strokeStyle=f.c;g.lineWidth=4;g.beginPath();g.arc(f.x,f.y,8+(q*45)%45,0,7);g.stroke();if(f.c=='#fff')for(let i=0;i<10;i++)el(g,f.x+Math.cos(i*.63)*q*85,f.y+Math.sin(i*.63)*q*85,3.5,3.5,C[i%6])});
+ // foreground vignette + top light (does not obscure diffs)
+ const vg=g.createRadialGradient(200,145,120,200,150,330);vg.addColorStop(0,'#00000000');vg.addColorStop(1,'#00000055');g.fillStyle=vg;g.fillRect(0,0,400,300);
+ const lg=g.createLinearGradient(0,0,0,90);lg.addColorStop(0,'#ffffff22');lg.addColorStop(1,'#ffffff00');g.fillStyle=lg;g.fillRect(0,0,400,90);
+ found.forEach(i=>{const[x,y]=pos(A[i]);glow(g,x,y,42,'#ffd23f');g.lineWidth=4;g.strokeStyle='#ffd23f';g.beginPath();g.arc(x,y,32,0,7);g.stroke();g.lineWidth=1.5;g.strokeStyle='#ffffffcc';g.beginPath();g.arc(x,y,36,0,7);g.stroke()});
+ fx.forEach(f=>{const q=clock-f.at;g.strokeStyle=f.c;g.globalAlpha=Math.max(0,1-q);g.lineWidth=4;g.beginPath();g.arc(f.x,f.y,8+q*55,0,7);g.stroke();g.lineWidth=1.5;g.beginPath();g.arc(f.x,f.y,8+q*38,0,7);g.stroke();if(f.c=='#fff')for(let i=0;i<16;i++){const a=i*.39;el(g,f.x+Math.cos(a)*q*95,f.y+Math.sin(a)*q*95+q*q*38,3.2,3.2,C[i%6])}if(f.c=='#ff3b5c'){g.lineWidth=4;g.beginPath();g.moveTo(f.x-11,f.y-11);g.lineTo(f.x+11,f.y+11);g.moveTo(f.x+11,f.y-11);g.lineTo(f.x-11,f.y+11);g.stroke()}g.globalAlpha=1});
 }
-function chord(fs){fs.forEach((f,i)=>setTimeout(()=>beep(f,.35),i*90))}function beep(f,d=.12){if(mute)return;try{ac=ac||new AudioContext;const o=ac.createOscillator(),v=ac.createGain();o.frequency.value=f;v.gain.setValueAtTime(.12,ac.currentTime);v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(v).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+let master,bgmTimer,noteI=0;function audio(){if(mute)return null;try{ac=ac||new (AudioContext||webkitAudioContext)();if(!master){master=ac.createGain();master.gain.value=.8;const comp=ac.createDynamicsCompressor();master.connect(comp).connect(ac.destination)}if(ac.state=='suspended')ac.resume();return ac}catch(e){return null}}
+function tone(f,d=.15,type='sine',vol=.1,slide=0){const a=audio();if(!a)return;const o=a.createOscillator(),v=a.createGain(),t=a.currentTime;o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(vol,t+.012);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v).connect(master);o.start(t);o.stop(t+d+.05)}
+function noise(d=.18,vol=.05,fc=900){const a=audio();if(!a)return;const b=a.createBuffer(1,a.sampleRate*d,a.sampleRate),ch=b.getChannelData(0);for(let i=0;i<ch.length;i++)ch[i]=(Math.random()*2-1)*(1-i/ch.length);const src=a.createBufferSource(),f=a.createBiquadFilter(),v=a.createGain();src.buffer=b;f.type='bandpass';f.frequency.value=fc;v.gain.value=vol;src.connect(f).connect(v).connect(master);src.start()}
+function beep(f,d=.12){tone(f,d,'sine',.1)}
+function chord(fs){fs.forEach((f,i)=>setTimeout(()=>tone(f,.4,'triangle',.09),i*80))}
+const SFX={click:()=>tone(620,.07,'triangle',.06),start:()=>{chord([392,523,659,784]);noise(.5,.025,600)},good:c=>{chord([523,659,784,1046].map(f=>f+c*35));noise(.25,.035,2400)},bad:()=>{tone(150,.28,'sawtooth',.07,-70);noise(.15,.04,300)},hint:()=>{tone(880,.5,'sine',.08,440);setTimeout(()=>tone(1320,.4,'sine',.05),140)},level:()=>chord([523,659,784,1046,1318]),end:()=>chord([392,330,262]),tick:()=>tone(980,.06,'square',.035)};
+function bgm(onoff){clearInterval(bgmTimer);if(!onoff||mute)return;const scale=sp?[220,261.6,329.6,392,493.9]:[261.6,329.6,392,493.9,587.3];bgmTimer=setInterval(()=>{if(!document.hidden&&on){tone(scale[noteI%scale.length]/2,1.6,'sine',.028);if(noteI%2==0)tone(scale[(noteI+2)%scale.length],1.1,'triangle',.018);noteI++}},620)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)clearInterval(bgmTimer);else if(on)bgm(true)});
 function hud(){$('lv').textContent=(sp?'Orbit ':'Reef ')+depth;$('dots').textContent=(N-found.size)+' left to find';$('sc').textContent=score+(combo>1?' ×'+Math.min(combo,5):'');$('hint').textContent='Sonar '+hints}
-function start(d){daily=d;const day=new Date().toISOString().slice(0,10);seed=d?+day.replace(/-/g,''):Math.random()*1e9|0;[,N,TM]=MODES[mode];try{best=+localStorage['reefBest'+N]||0}catch(e){}taps=hits=mx=0;depth=1;score=0;time=TM;combo=0;hints=3;log='';fx=[];on=true;make();hud();$('card').hidden=true}
-function end(){on=false;const nb=score>best;if(nb){best=score;try{localStorage['reefBest'+N]=best}catch(e){}}
+function start(d){daily=d;const day=new Date().toISOString().slice(0,10);seed=d?+day.replace(/-/g,''):Math.random()*1e9|0;[,N,TM]=MODES[mode];try{best=+localStorage['reefBest'+N]||0}catch(e){}taps=hits=mx=0;depth=1;score=0;time=TM;combo=0;hints=3;log='';fx=[];on=true;make();hud();$('card').hidden=true;SFX.start();bgm(true)}
+function end(){on=false;bgm(false);SFX.end();const nb=score>best;if(nb){best=score;try{localStorage['reefBest'+N]=best}catch(e){}}
  D.forEach(i=>found.add(i));
  const acc=taps?Math.round(hits*100/taps):0,rank=depth>=4&&acc>=90?'S':depth>=3&&acc>=75?'A':depth>=2?'B':'C';
  $('h').textContent='Rank '+rank+': '+score+(nb?' (new best)':'');$('p').textContent=`Level ${depth} · ${acc}% accuracy · best combo ${mx} · ${3-hints} sonar used · best ${best}`;
@@ -149,19 +176,20 @@ function end(){on=false;const nb=score>best;if(nb){best=score;try{localStorage['
 function tap(e){if(!on)return;const r=e.target.getBoundingClientRect(),x=(e.clientX-r.left)*400/r.width,y=(e.clientY-r.top)*300/r.height;
  const near=i=>{const[px,py]=pos(A[i]);return Math.hypot(px-x,py-y)<36};
  const hit=D.find(i=>!found.has(i)&&near(i));
- if(hit===undefined){if([...found].some(near))return;taps++;time-=4;combo=0;fx.push({x,y,at:clock,c:'#ff3b5c'});beep(130,.25)}
- else{taps++;hits++;found.add(hit);combo++;mx=Math.max(mx,combo);score+=100*Math.min(combo,5);time=Math.min(TM,time+3);chord([523,659,784].map(f=>f+combo*40));fx.push({x:pos(A[hit])[0],y:pos(A[hit])[1],at:clock,c:'#fff'});
-  if(found.size==N){score+=500;time=Math.min(TM,time+15);log+='🐠';depth++;beep(988,.4);on=false;setTimeout(()=>{make();fx=[];on=true;hud()},900)}}
+ if(hit===undefined){if([...found].some(near))return;taps++;time-=4;combo=0;fx.push({x,y,at:clock,c:'#ff3b5c'});SFX.bad();e.target.classList.remove('shake');void e.target.offsetWidth;e.target.classList.add('shake')}
+ else{taps++;hits++;found.add(hit);combo++;mx=Math.max(mx,combo);score+=100*Math.min(combo,5);time=Math.min(TM,time+3);SFX.good(combo);if(combo>1){const cb=$('combo');cb.textContent='COMBO ×'+Math.min(combo,5);cb.classList.remove('pop');void cb.offsetWidth;cb.classList.add('pop')}fx.push({x:pos(A[hit])[0],y:pos(A[hit])[1],at:clock,c:'#fff'});
+  if(found.size==N){score+=500;time=Math.min(TM,time+15);log+='🐠';depth++;SFX.level();for(let i=0;i<5;i++)fx.push({x:60+i*70,y:150,at:clock,c:'#fff'});on=false;setTimeout(()=>{make();fx=[];on=true;hud()},900)}}
  hud()}
 $('a').onpointerdown=$('b').onpointerdown=tap;
-$('mode').onclick=()=>{mode=(mode+1)%3;const[n,k]=MODES[mode];$('mode').textContent=n+': '+k+' differences'};
+$('mode').onclick=()=>{SFX.click();mode=(mode+1)%3;const[n,k]=MODES[mode];$('mode').textContent=n+': '+k+' differences'};
 $('daily').onclick=()=>start(true);$('rand').onclick=()=>start(false);
-$('hint').onclick=()=>{const i=D.find(i=>!found.has(i));if(!on||!hints||i===undefined)return;hints--;const[x,y]=pos(A[i]);fx.push({x,y,at:clock,c:'#4de1ff'});beep(660,.3);hud()};
-$('mute').onclick=()=>{mute=!mute;$('mute').textContent=mute?'🔇':'🔊'};
+$('hint').onclick=()=>{const i=D.find(i=>!found.has(i));if(!on||!hints||i===undefined)return;hints--;const[x,y]=pos(A[i]);fx.push({x,y,at:clock,c:'#4de1ff'});SFX.hint();hud()};
+$('mute').onclick=()=>{mute=!mute;$('mute').textContent=mute?'🔇':'🔊';if(mute)bgm(false);else if(on)bgm(true)};
 $('share').onclick=async()=>{try{await navigator.clipboard.writeText($('out').value);$('share').textContent='Copied'}catch(e){$('out').hidden=false;$('out').select();$('share').textContent='Press and hold to copy'}};
 function loop(ms){const dt=Math.min(.1,(ms-last)/1000);last=ms;clock+=dt;
- if(on){time-=dt;if(time<=0){time=0;end()}}
+ if(on){const prev=Math.ceil(time);time-=dt;if(time<=5.5&&Math.ceil(time)!=prev&&time>0)SFX.tick();if(time<=0){time=0;end()}}
  fx=fx.filter(f=>clock-f.at<(f.c=='#4de1ff'?2.5:.8));
- $('t').style.width=time*100/TM+'%';paint('a',A);paint('b',B);requestAnimationFrame(loop)}
+ $('t').style.width=time*100/TM+'%';if(!document.hidden){paint('a',A);paint('b',B)}requestAnimationFrame(loop)}
 seed=2026;make();requestAnimationFrame(loop);
+if(!still&&matchMedia('(pointer:fine)').matches){const st=$('stage');addEventListener('pointermove',e=>{const dx=(e.clientX/innerWidth-.5)*4,dy=(e.clientY/innerHeight-.5)*-3;st.style.transform=`rotateY(${dx}deg) rotateX(${dy}deg)`})}
 </script></body></html>
