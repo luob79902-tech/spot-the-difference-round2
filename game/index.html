@@ -15,7 +15,7 @@ canvas{width:100%;border-radius:26px;display:block;cursor:crosshair;border:1px s
 @media(min-width:760px){main{grid-template-columns:1fr 1fr;max-width:min(1240px,max(720px,calc((100vh - 150px)*2.66)));margin:auto}}
 #card{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);width:min(92%,400px);background:#04121fe8;backdrop-filter:blur(14px);border:1px solid #f59e0b88;border-radius:28px;padding:24px;box-shadow:0 30px 80px #000c}
 #card h2{color:#fde68a;font-size:30px;margin-bottom:8px}#card p{opacity:.82;line-height:1.55}textarea{width:100%;height:66px;margin-top:8px;border-radius:14px}[hidden]{display:none!important}
-</style></head><body>
+body::before{content:'';position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 20% 80%,#22d3ee22,transparent 30%),radial-gradient(circle at 85% 15%,#f59e0b22,transparent 28%);animation:drift 9s ease-in-out infinite alternate}@keyframes drift{to{transform:translateY(-18px) scale(1.04)}}canvas{filter:saturate(1.12) contrast(1.05)}#hud span{background:#ffffff10;border:1px solid #ffffff1f;border-radius:999px;padding:7px 14px;backdrop-filter:blur(8px)}</style></head><body>
 <header><h1>Mirror Reef — Round 2</h1><div><button id="hint">Sonar 3</button> <button id="mute" aria-label="Toggle sound">🔊</button></div></header>
 <div id="hud"><span id="lv">Depth 1</span><span id="dots">○○○○○</span><span id="sc">0</span></div>
 <div id="bar"><i id="t"></i></div>
@@ -137,7 +137,7 @@ function paint(id,list){
  g.lineWidth=4;g.strokeStyle='#ffd23f';found.forEach(i=>{const[x,y]=pos(A[i]);g.beginPath();g.arc(x,y,32,0,7);g.stroke()});
  fx.forEach(f=>{const q=clock-f.at;g.strokeStyle=f.c;g.lineWidth=4;g.beginPath();g.arc(f.x,f.y,8+(q*45)%45,0,7);g.stroke();if(f.c=='#fff')for(let i=0;i<10;i++)el(g,f.x+Math.cos(i*.63)*q*85,f.y+Math.sin(i*.63)*q*85,3.5,3.5,C[i%6])});
 }
-function beep(f,d=.12){if(mute)return;try{ac=ac||new AudioContext;const o=ac.createOscillator(),v=ac.createGain();o.frequency.value=f;v.gain.setValueAtTime(.12,ac.currentTime);v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(v).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function chord(fs){fs.forEach((f,i)=>setTimeout(()=>beep(f,.35),i*90))}function beep(f,d=.12){if(mute)return;try{ac=ac||new AudioContext;const o=ac.createOscillator(),v=ac.createGain();o.frequency.value=f;v.gain.setValueAtTime(.12,ac.currentTime);v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(v).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
 function hud(){$('lv').textContent=(sp?'Orbit ':'Reef ')+depth;$('dots').textContent=(N-found.size)+' left to find';$('sc').textContent=score+(combo>1?' ×'+Math.min(combo,5):'');$('hint').textContent='Sonar '+hints}
 function start(d){daily=d;const day=new Date().toISOString().slice(0,10);seed=d?+day.replace(/-/g,''):Math.random()*1e9|0;[,N,TM]=MODES[mode];try{best=+localStorage['reefBest'+N]||0}catch(e){}taps=hits=mx=0;depth=1;score=0;time=TM;combo=0;hints=3;log='';fx=[];on=true;make();hud();$('card').hidden=true}
 function end(){on=false;const nb=score>best;if(nb){best=score;try{localStorage['reefBest'+N]=best}catch(e){}}
@@ -150,7 +150,7 @@ function tap(e){if(!on)return;const r=e.target.getBoundingClientRect(),x=(e.clie
  const near=i=>{const[px,py]=pos(A[i]);return Math.hypot(px-x,py-y)<36};
  const hit=D.find(i=>!found.has(i)&&near(i));
  if(hit===undefined){if([...found].some(near))return;taps++;time-=4;combo=0;fx.push({x,y,at:clock,c:'#ff3b5c'});beep(130,.25)}
- else{taps++;hits++;found.add(hit);combo++;mx=Math.max(mx,combo);score+=100*Math.min(combo,5);time=Math.min(TM,time+3);beep(440+combo*90);fx.push({x:pos(A[hit])[0],y:pos(A[hit])[1],at:clock,c:'#fff'});
+ else{taps++;hits++;found.add(hit);combo++;mx=Math.max(mx,combo);score+=100*Math.min(combo,5);time=Math.min(TM,time+3);chord([523,659,784].map(f=>f+combo*40));fx.push({x:pos(A[hit])[0],y:pos(A[hit])[1],at:clock,c:'#fff'});
   if(found.size==N){score+=500;time=Math.min(TM,time+15);log+='🐠';depth++;beep(988,.4);on=false;setTimeout(()=>{make();fx=[];on=true;hud()},900)}}
  hud()}
 $('a').onpointerdown=$('b').onpointerdown=tap;
