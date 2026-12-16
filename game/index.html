@@ -5,46 +5,53 @@
 <meta name="claude:search" content="A spot the difference game set in two animated coral reefs where fish keep swimming. Find five changes per depth against a timer, with combos, sonar hints, a daily reef and a shareable score.">
 
 <style>
+:root{--bg:#04121f;--panel:rgba(255,255,255,.055);--line:rgba(255,255,255,.13);--gold:#d4af37;--gold2:#fde68a;--text:#ecfeff;--muted:#9fd8e8;--radius:16px}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%}
-body{background:radial-gradient(1100px 650px at 15% -10%,#155e75,transparent),radial-gradient(900px 600px at 95% 0,#312e81,transparent),linear-gradient(165deg,#04121f,#082f49 55%,#04121f);color:#ecfeff;font:600 15px system-ui,sans-serif;min-height:100vh;overflow-x:hidden;user-select:none;touch-action:manipulation;padding:18px clamp(18px,2.5vw,40px)}
-body::before{content:'';position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 20% 85%,#22d3ee26,transparent 32%),radial-gradient(circle at 88% 12%,#f59e0b24,transparent 30%)}
-.shell{max-width:1680px;margin:0 auto;min-height:calc(100vh - 36px);display:grid;grid-template-rows:auto auto 1fr auto;gap:14px;align-content:start}
-header{display:flex;align-items:center;gap:28px;padding:6px 4px 2px}
-.brand{display:flex;align-items:baseline;gap:14px;white-space:nowrap}
-h1{font-family:Georgia,serif;letter-spacing:.04em;font-size:clamp(30px,3vw,44px);line-height:1;background:linear-gradient(180deg,#fff7d6,#d4af37);-webkit-background-clip:text;background-clip:text;color:transparent}
-.brand small{color:#9fd8e8;letter-spacing:.22em;font-size:11px;text-transform:uppercase}
-#hud{margin-left:auto;display:flex;align-items:center;gap:0;background:#ffffff0d;border:1px solid #ffffff1c;border-radius:16px;padding:10px 6px}
-#hud span{padding:2px 18px;border-right:1px solid #ffffff1c;white-space:nowrap;font-variant-numeric:tabular-nums}
+body{background:radial-gradient(1000px 560px at 12% -10%,rgba(21,94,117,.75),transparent 60%),radial-gradient(820px 520px at 96% 0,rgba(49,46,129,.55),transparent 60%),linear-gradient(165deg,#04121f,#082f49 55%,#04121f);color:var(--text);font:600 15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:hidden;user-select:none;touch-action:manipulation;padding:20px clamp(20px,2.6vw,44px) 16px}
+.shell{max-width:1640px;margin:0 auto;min-height:calc(100vh - 36px);display:grid;grid-template-rows:auto 6px 1fr auto;gap:16px;align-content:start}
+/* 顶部统一 HUD */
+header{display:flex;align-items:center;justify-content:space-between;gap:32px;min-height:64px}
+.brand{display:flex;align-items:baseline;gap:16px;white-space:nowrap}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(32px,2.6vw,42px);line-height:1;letter-spacing:.03em;background:linear-gradient(180deg,#fff7d6,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand small{color:var(--muted);font-size:11px;letter-spacing:.24em;text-transform:uppercase}
+#hud{display:grid;grid-template-columns:repeat(5,minmax(104px,auto));background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+#hud span{padding:9px 18px 8px;border-right:1px solid var(--line);white-space:nowrap;text-align:center;font-variant-numeric:tabular-nums}
 #hud span:last-child{border-right:0}
-#hud b{display:block;font-size:10px;letter-spacing:.18em;color:#8fc7d8;text-transform:uppercase;margin-bottom:2px}
-#bar{height:6px;background:#ffffff18;border-radius:99px;overflow:hidden}
+#hud b{display:block;font-size:10px;font-weight:700;letter-spacing:.18em;color:#8fc7d8;text-transform:uppercase;margin-bottom:2px}
+#hud i{font-style:normal;font-size:16px}
+#bar{height:6px;background:rgba(255,255,255,.1);border-radius:99px;overflow:hidden}
 #bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#22d3ee,#f59e0b);transition:width .2s linear}
-main{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start;width:min(100%,calc((100vh - 215px)*8/3 + 20px));margin:0 auto}
+/* 双图并排等大居中 */
+main{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center;align-self:center;width:min(100%,calc((100vh - 238px)*8/3 + 24px));margin:0 auto}
 figure{position:relative;min-width:0}
-figure figcaption{position:absolute;z-index:2;top:14px;left:14px;background:#04121fb8;border:1px solid #d4af3766;color:#fde68a;border-radius:999px;padding:5px 12px;font-size:11px;letter-spacing:.2em}
-canvas{width:100%;height:auto;aspect-ratio:4/3;border-radius:18px;display:block;cursor:crosshair;border:1px solid #d4af3755;box-shadow:0 24px 60px #000a;filter:saturate(1.1) contrast(1.04)}
-footer{display:flex;align-items:center;justify-content:center;gap:12px;padding:2px 0 4px}
-button{font:inherit;font-weight:700;border:1px solid #ffffff2a;border-radius:999px;padding:10px 20px;background:#ffffff12;color:#ecfeff;cursor:pointer;transition:.15s;min-height:44px}
-button:hover{transform:translateY(-1px);background:#ffffff1f}
-button:focus-visible{outline:3px solid #fde68a;outline-offset:2px}
-button:active{transform:scale(.96)}
-button.go{background:linear-gradient(135deg,#f59e0b,#ec4899);color:#fff;border:0;font-size:17px;padding:13px 24px;margin:6px;box-shadow:0 12px 30px #ec489955}
-#card{position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92%,430px);text-align:center;background:#04121fe8;border:1px solid #f59e0b88;border-radius:24px;padding:26px;box-shadow:0 30px 80px #000c;animation:rise .5s ease}
-@keyframes rise{from{opacity:0;transform:translate(-50%,-46%)}}
-#card h2{font-family:Georgia,serif;color:#fde68a;font-size:30px;margin-bottom:8px}
-textarea{width:100%;height:66px;margin-top:8px;border-radius:14px}
-[hidden]{display:none!important}
-@media(max-width:900px){header{flex-wrap:wrap;gap:12px}#hud{margin-left:0;flex-wrap:wrap}main{grid-template-columns:1fr;width:min(100%,calc((100vh - 260px)*4/3))}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-
-#ach{position:fixed;right:22px;bottom:22px;z-index:9;background:#04121ff2;border:1px solid #d4af37;border-radius:16px;padding:14px 18px;color:#fde68a;box-shadow:0 20px 50px #000c}
-#help{color:#9fd8e8;font-size:13px;text-align:center}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0;text-align:left}
-.stats div{background:#ffffff0d;border:1px solid #ffffff1c;border-radius:12px;padding:10px}
+figure figcaption{position:absolute;z-index:2;top:14px;left:14px;background:rgba(4,18,31,.72);border:1px solid rgba(212,175,55,.4);color:var(--gold2);border-radius:999px;padding:5px 12px;font-size:11px;letter-spacing:.2em;backdrop-filter:blur(6px)}
+canvas{width:100%;height:auto;aspect-ratio:4/3;border-radius:var(--radius);display:block;cursor:crosshair;border:1px solid rgba(212,175,55,.35);box-shadow:0 24px 60px rgba(0,0,0,.55);filter:saturate(1.08) contrast(1.03);image-rendering:auto}
+/* 底部操作统一 */
+footer{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:20px;min-height:52px}
+#help{color:var(--muted);font-size:12.5px;font-weight:500;letter-spacing:.02em}
+.ops{display:flex;gap:10px;justify-content:center}
+button{font:inherit;font-weight:700;border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:0 20px;min-height:44px;background:rgba(255,255,255,.07);color:var(--text);cursor:pointer;transition:background .15s,transform .15s}
+footer button{min-width:128px}
+button:hover{background:rgba(255,255,255,.13)}
+button:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
+button:active{transform:scale(.97)}
 button:disabled{opacity:.45;cursor:not-allowed;transform:none}
-#card{width:min(94%,560px);backdrop-filter:blur(14px)}
-canvas{image-rendering:auto}
+button.go{background:linear-gradient(135deg,#f59e0b,#ec4899);color:#fff;border:0;font-size:16px;padding:0 26px;min-height:48px;margin:6px;box-shadow:0 12px 30px rgba(236,72,153,.32)}
+/* 开始/结算卡 */
+#card{position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);width:min(94%,560px);text-align:center;background:rgba(4,18,31,.92);border:1px solid rgba(245,158,11,.5);border-radius:20px;padding:30px 34px;box-shadow:0 30px 80px rgba(0,0,0,.75);backdrop-filter:blur(14px);animation:rise .45s ease}
+@keyframes rise{from{opacity:0;transform:translate(-50%,-47%)}}
+#card h2{font-family:Georgia,serif;color:var(--gold2);font-size:30px;line-height:1.15;margin-bottom:10px}
+#card p{color:#cfeef7;font-weight:500}
+#tut{margin-top:14px;font-size:13px;color:var(--muted)!important}
+textarea{width:100%;height:66px;margin-top:12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--text);padding:10px;font:inherit}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0;text-align:left}
+.stats div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+#ach{position:fixed;right:22px;bottom:22px;z-index:9;background:rgba(4,18,31,.95);border:1px solid var(--gold);border-radius:14px;padding:14px 18px;color:var(--gold2);box-shadow:0 20px 50px rgba(0,0,0,.75)}
+[hidden]{display:none!important}
+@media(max-width:1180px){header{flex-direction:column;align-items:stretch;gap:14px}.brand{justify-content:center}#hud{grid-template-columns:repeat(5,1fr)}#hud span{padding:8px 8px}main{width:min(100%,calc((100vh - 320px)*8/3 + 24px))}footer{grid-template-columns:1fr}#help{text-align:center;order:2}}
+@media(max-width:820px){body{padding:14px 14px 12px}.shell{gap:12px}main{grid-template-columns:1fr;gap:14px;width:min(100%,calc((100vh - 360px)*4/3))}.ops{flex-wrap:wrap}footer button{min-width:104px;flex:1}.brand small{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <div class="shell">
 <header><div class="brand"><h1>Mirror Reef</h1><small>Spot the difference</small></div>
@@ -58,7 +65,7 @@ canvas{image-rendering:auto}
 <button class="go" id="daily">Play today’s reef</button><button class="go" id="rand">Random reef</button>
 <div id="stats" class="stats" hidden></div><button id="menu" hidden>Main menu</button><button id="share" hidden>Copy my result</button><p id="tut">How to play: compare left and right, tap a difference on either scene. Correct taps build combo; wrong taps cost 4s. Sonar scans a region without pinpointing.</p><textarea id="out" readonly hidden></textarea></div>
 </main>
-<footer><button id="hint">Sonar 3</button><button id="pause">Pause</button><button id="reset">Reset</button><button id="mute" aria-label="Toggle sound">🔊 Sound</button></footer><div id="help">Desktop: click either scene · Sonar for a region scan · Pause stops timer & clicks</div><div id="ach" hidden></div>
+<footer><div id="help">Desktop: click either scene · Sonar scans a region · Pause stops timer &amp; clicks</div><div class="ops"><button id="hint">Sonar 3</button><button id="pause">Pause</button><button id="reset">Reset</button><button id="mute" aria-label="Toggle sound">🔊 Sound</button></div><div></div></footer><div id="ach" hidden></div>
 </div>
 <script>
 const $=i=>document.getElementById(i),C=['#ff6f91','#ffd23f','#7ee081','#a58bff','#ff8c42','#4de1ff'];
@@ -69,10 +76,16 @@ function rng(s){return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t^=t+M
 const int=n=>R()*n|0,shuf=a=>{for(let i=a.length;i>1;){const j=int(i--);[a[i],a[j]]=[a[j],a[i]]}return a};
 function make(){
  R=rng(seed+depth*7919);sp=depth%2==0;
- const cells=shuf([...Array(12).keys()]),n=Math.min(7+depth,12);
- A=cells.slice(0,n).map((c,i)=>({t:i<2?'jelly':'fish',x:55+c%4*97+R()*12,y:40+(c/4|0)*68+R()*10,c:int(6),c2:int(6),d:R()<.5?1:-1,v:int(2),s:.9+R()*.25,p:R()*6}));
+ // Layered layout: background small/dim, midground main, foreground ground row.
+ // Fixed slots with tiny jitter guarantee no overlap / no clustering at any depth.
+ const slots=[
+  {x:62,y:46,s:.60,layer:0,t:'jelly'},{x:152,y:36,s:.54,layer:0,t:'fish'},{x:246,y:48,s:.58,layer:0,t:'fish'},{x:340,y:38,s:.56,layer:0,t:'jelly'},
+  {x:68,y:112,s:.94,layer:1,t:'fish'},{x:164,y:132,s:1.0,layer:1,t:'jelly'},{x:258,y:108,s:.92,layer:1,t:'fish'},{x:344,y:130,s:.96,layer:1,t:'fish'},
+  {x:64,y:182,s:.86,layer:1,t:'fish'},{x:158,y:196,s:.90,layer:1,t:'fish'},{x:254,y:180,s:.84,layer:1,t:'fish'},{x:344,y:194,s:.88,layer:1,t:'fish'}];
+ const n=Math.min(7+depth,12),picked=shuf([...slots.keys()]).slice(0,n).sort((a,b)=>slots[a].layer-slots[b].layer||slots[a].y-slots[b].y);
+ A=picked.map(i=>{const q=slots[i];return{t:q.t,x:q.x+(R()*10-5),y:q.y+(R()*8-4),c:int(6),c2:int(6),d:R()<.5?1:-1,v:int(2),s:q.s*(0.96+R()*.08),p:R()*6,layer:q.layer,alpha:q.layer?0.96:0.58}});
  const kinds=shuf(['star','coral','shell','weed','star','coral']);
- for(let i=0;i<5;i++)A.push({t:kinds[i],x:45+i*77,y:262+R()*10,c:int(6),c2:int(6),d:1,v:int(2),s:1,p:R()*6});
+ for(let i=0;i<5;i++)A.push({t:kinds[i],x:48+i*76+(R()*8-4),y:246+(R()*6-3),c:int(6),c2:int(6),d:1,v:int(2),s:.94+R()*.1,p:R()*6,layer:2,alpha:1});
  B=A.map(o=>({...o}));
  D=shuf([...A.keys()]).slice(0,N);
  D.forEach(i=>{const o=B[i],m=['color','size','detail','gone'];if(o.t=='fish')m.push('flip','flip');
@@ -93,7 +106,7 @@ function path(g,d,fill,edge,w=1.6){const p=new Path2D(d);if(fill){g.fillStyle=fi
 function eye(g,x,y,r){el(g,x,y,r,r*1.1,'#fff');el(g,x+r*.2,y,r*.65,r*.72,'#142036');el(g,x+r*.45,y-r*.35,r*.25,r*.25,'#fff')}
 function draw(g,o){
  if(o.gone)return;const[x,y]=pos(o),c=C[o.c],d=C[o.c2==o.c?(o.c2+1)%6:o.c2],w=still?0:Math.sin(clock*4+o.p)*3;
- g.save();g.translate(x,y);g.scale(o.s*o.d*1.38,o.s*1.38);g.shadowColor='#00000066';g.shadowBlur=10;g.shadowOffsetY=5;(sp?orbit:reef)(g,o,c,d,w,sh(c,-.6));g.restore();
+ g.save();g.globalAlpha=o.alpha==null?1:o.alpha;g.translate(x,y);g.scale(o.s*o.d*1.15,o.s*1.15);g.shadowColor='#00000066';g.shadowBlur=10;g.shadowOffsetY=5;(sp?orbit:reef)(g,o,c,d,w,sh(c,-.6));g.restore();
 }
 function reef(g,o,c,d,w,e){
  if(o.t=='fish'){
@@ -170,8 +183,8 @@ function paint(id,list){
  g.fillStyle='#ffffff12';for(let i=0;i<4;i++){g.beginPath();g.moveTo(40+i*100,0);g.lineTo(80+i*100,0);g.lineTo(20+i*100,300);g.lineTo(-50+i*100,300);g.fill()}
  path(g,'M0 300V215Q30 170 55 225Q80 195 110 250L150 300ZM400 300V200Q370 180 350 235Q320 215 290 265L260 300Z','#08305366');el(g,200,318,270,45,ball(g,200,295,270,'#e9c98f'));for(let i=0;i<14;i++)path(g,`M${i*31} ${288+i%3*5}q9 -4 18 0`,0,'#b98f5a66',1.5);
  for(let i=0;i<9;i++)el(g,(i*137)%400,300-(clock*(18+i)+i*70)%310,2+i%3,2+i%3,'#ffffff55');}
- if(BG.complete&&BG.naturalWidth){if(!sp){g.globalAlpha=.52;g.drawImage(BG,0,0,400,300)};g.globalAlpha=1;const vg=g.createRadialGradient(200,140,80,200,150,300);vg.addColorStop(0,'#0000');vg.addColorStop(1,'#04121f88');g.fillStyle=vg;g.fillRect(0,0,400,300)}for(let i=0;i<26;i++){const bx=(i*67+clock*12*(1+i%3))%430-15,by=300-((clock*(10+i%5)+i*47)%320);g.beginPath();g.arc(bx,by,1.5+i%4,0,7);g.strokeStyle='#dff9ff55';g.stroke();el(g,bx-1,by-1,1,1,'#fff')}
-g.strokeStyle='#ffffff18';for(let i=0;i<7;i++){g.beginPath();for(let x=0;x<=400;x+=20)g.lineTo(x,24+i*38+Math.sin(x*.05+clock*1.4+i)*5);g.stroke()}
+ if(BG.complete&&BG.naturalWidth){if(!sp){g.globalAlpha=.32;g.drawImage(BG,0,0,400,300)};g.globalAlpha=1;const vg=g.createRadialGradient(200,140,80,200,150,300);vg.addColorStop(0,'#0000');vg.addColorStop(1,'#04121f88');g.fillStyle=vg;g.fillRect(0,0,400,300)}for(let i=0;!sp&&i<14;i++){const bx=(i*67+clock*12*(1+i%3))%430-15,by=300-((clock*(10+i%5)+i*47)%320);g.beginPath();g.arc(bx,by,1.5+i%4,0,7);g.strokeStyle='#dff9ff55';g.stroke();el(g,bx-1,by-1,1,1,'#fff')}
+g.strokeStyle='#ffffff10';for(let i=0;!sp&&i<5;i++){g.beginPath();for(let x=0;x<=400;x+=20)g.lineTo(x,24+i*38+Math.sin(x*.05+clock*1.4+i)*5);g.stroke()}
 for(let i=0;i<36;i++){g.beginPath();g.ellipse((i*53+clock*8)%400,278+(i%4)*6,18,3,0,0,7);g.strokeStyle='#ffffff22';g.stroke()}list.forEach(o=>draw(g,o));
 path(g,'M0 300V268Q35 238 62 276Q88 252 120 300ZM400 300V258Q365 240 338 282Q312 258 282 300Z','#02101d99');
  g.lineWidth=4;g.strokeStyle='#ffd23f';found.forEach(i=>{const[x,y]=pos(A[i]);g.beginPath();g.arc(x,y,32,0,7);g.stroke()});
